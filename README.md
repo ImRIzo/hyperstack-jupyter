@@ -2,6 +2,8 @@
 
 Run local notebooks on a remote Hyperstack GPU machine, from a sidebar in VS Code.
 
+<img width="2400" height="2282" alt="hyperstack-jupyter-readme" src="https://github.com/user-attachments/assets/7ba0c441-594d-4956-afe4-bbcd116eef36" />
+
 ## Install
 
 In VS Code, open Extensions, choose `...`, then **Install from VSIX**, and pick `hyperstack-jupyter-0.5.2.vsix`. It replaces older versions. Microsoft's **Jupyter** extension is also needed.
