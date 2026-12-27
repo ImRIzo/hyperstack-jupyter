@@ -1,0 +1,363 @@
+{
+  "name": "hyperstack-jupyter",
+  "displayName": "Hyperstack Jupyter Connector",
+  "description": "Run local notebooks on a remote Hyperstack GPU machine over SSH, from a sidebar.",
+  "version": "0.5.2",
+  "publisher": "local-dev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Machine Learning"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "hyperstack.openPanel",
+        "title": "Open GPU Panel",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.connect",
+        "title": "Connect GPU",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.connectNotebook",
+        "title": "Connect GPU",
+        "category": "Hyperstack",
+        "icon": "$(plug)",
+        "shortTitle": "Connect GPU"
+      },
+      {
+        "command": "hyperstack.disconnect",
+        "title": "Disconnect GPU",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.selectKernel",
+        "title": "Choose GPU Kernel",
+        "category": "Hyperstack",
+        "icon": "$(vm-active)",
+        "shortTitle": "GPU Kernel"
+      },
+      {
+        "command": "hyperstack.status",
+        "title": "Check GPU Status",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.configure",
+        "title": "Configure Connection",
+        "category": "Hyperstack",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "hyperstack.diagnose",
+        "title": "Diagnose Remote Environment",
+        "category": "Hyperstack",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "hyperstack.showLog",
+        "title": "Show Log",
+        "category": "Hyperstack",
+        "icon": "$(output)"
+      },
+      {
+        "command": "hyperstack.newNotebook",
+        "title": "New GPU Notebook",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.openNotebook",
+        "title": "Open Notebook",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.uploadFromExplorer",
+        "title": "Upload to Hyperstack GPU",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.uploadFolder",
+        "title": "Upload Folder",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.uploadFiles",
+        "title": "Upload Files",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.hibernate",
+        "title": "Hibernate Machine",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.hardReboot",
+        "title": "Hard Reboot Machine",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.setApiKey",
+        "title": "Set API Key",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.removeApiKey",
+        "title": "Remove API Key",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.chooseMachine",
+        "title": "Choose Machine",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.chooseKey",
+        "title": "Choose SSH Key",
+        "category": "Hyperstack"
+      },
+      {
+        "command": "hyperstack.createKey",
+        "title": "Create or Show SSH Key",
+        "category": "Hyperstack"
+      }
+    ],
+    "configuration": {
+      "title": "Hyperstack Jupyter",
+      "properties": {
+        "hyperstack.sshHost": {
+          "type": "string",
+          "default": "",
+          "description": "A name from ~/.ssh/config. Optional when a Hyperstack machine is chosen.",
+          "scope": "application"
+        },
+        "hyperstack.remotePort": {
+          "type": "number",
+          "default": 6969,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Jupyter port on the remote VM.",
+          "scope": "application"
+        },
+        "hyperstack.localPort": {
+          "type": "number",
+          "default": 6969,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Preferred local forwarded port. If busy, another port is selected.",
+          "scope": "application"
+        },
+        "hyperstack.pythonEnvironment": {
+          "type": "string",
+          "default": "",
+          "description": "Remote Python environment path. Leave blank to use system Python.",
+          "scope": "application"
+        },
+        "hyperstack.startJupyterIfNeeded": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start Jupyter on the remote VM when it is not already listening.",
+          "scope": "application"
+        },
+        "hyperstack.jupyterServer": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "lab",
+            "notebook"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "JupyterLab if installed, otherwise Notebook.",
+            "JupyterLab only.",
+            "Notebook only."
+          ],
+          "description": "Which Jupyter server to start on the GPU machine.",
+          "scope": "application"
+        },
+        "hyperstack.connectWhenNotebookNeedsIt": {
+          "type": "boolean",
+          "default": true,
+          "description": "Connect automatically when an open notebook looks for its GPU kernel. Never happens after you press Disconnect.",
+          "scope": "application"
+        },
+        "hyperstack.startupTimeoutSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 10,
+          "maximum": 600,
+          "description": "How long to wait for Jupyter to start.",
+          "scope": "application"
+        },
+        "hyperstack.gpuRefreshSeconds": {
+          "type": "number",
+          "default": 5,
+          "minimum": 2,
+          "maximum": 300,
+          "description": "How often to update GPU readings while connected.",
+          "scope": "application"
+        },
+        "hyperstack.uploadFolder": {
+          "type": "string",
+          "default": "~/datasets",
+          "description": "Folder on the GPU machine that uploads go to.",
+          "scope": "application"
+        },
+        "hyperstack.onDisconnect": {
+          "type": "string",
+          "enum": [
+            "freeMemory",
+            "stopJupyter",
+            "keepRunning"
+          ],
+          "default": "freeMemory",
+          "enumDescriptions": [
+            "Stop notebooks and free their GPU memory.",
+            "Stop notebooks and the Jupyter server.",
+            "Only close the connection."
+          ],
+          "description": "What Disconnect does on the GPU machine. Only affects a Jupyter server this extension started. Asks before stopping a running cell.",
+          "scope": "application"
+        },
+        "hyperstack.freeGpuAfterMinutes": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 0,
+          "maximum": 10080,
+          "description": "Minutes after VS Code is gone before the GPU machine stops idle notebooks and Jupyter, which frees GPU memory. 0 turns this off. A running cell is never stopped, and its results are kept for 12 hours after it finishes.",
+          "scope": "application"
+        },
+        "hyperstack.sshUser": {
+          "type": "string",
+          "default": "",
+          "description": "Login name on the machine. Blank means the usual one for its image, such as ubuntu.",
+          "scope": "application"
+        },
+        "hyperstack.sshKey": {
+          "type": "string",
+          "default": "",
+          "description": "Private SSH key file. Blank means the one from ~/.ssh/config, or the SSH defaults.",
+          "scope": "application"
+        },
+        "hyperstack.vmId": {
+          "type": "integer",
+          "default": 0,
+          "description": "ID of the chosen Hyperstack machine. Use Hyperstack: Choose Machine to set it.",
+          "scope": "application"
+        },
+        "hyperstack.vmName": {
+          "type": "string",
+          "default": "",
+          "description": "Name of the chosen Hyperstack machine.",
+          "scope": "application"
+        },
+        "hyperstack.keepPublicIp": {
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the public IP address while the machine hibernates. Hyperstack charges for it. Without this, the machine gets a new address each time, which this extension handles.",
+          "scope": "application"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hyperstack",
+          "title": "Hyperstack GPU",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "hyperstack": [
+        {
+          "type": "webview",
+          "id": "hyperstack.panel",
+          "name": "Connection",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "hyperstack.connectNotebook",
+          "group": "navigation/execute@9",
+          "when": "notebookType == 'jupyter-notebook' && hyperstack.phase != connected"
+        },
+        {
+          "command": "hyperstack.selectKernel",
+          "group": "navigation/execute@9",
+          "when": "notebookType == 'jupyter-notebook' && hyperstack.phase == connected"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "hyperstack.diagnose",
+          "group": "navigation@1",
+          "when": "view == hyperstack.panel"
+        },
+        {
+          "command": "hyperstack.configure",
+          "group": "navigation@2",
+          "when": "view == hyperstack.panel"
+        },
+        {
+          "command": "hyperstack.showLog",
+          "group": "navigation@3",
+          "when": "view == hyperstack.panel"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hyperstack.connectNotebook",
+          "when": "false"
+        },
+        {
+          "command": "hyperstack.selectKernel",
+          "when": "hyperstack.phase == connected"
+        },
+        {
+          "command": "hyperstack.uploadFromExplorer",
+          "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "hyperstack.uploadFromExplorer",
+          "group": "2_hyperstack@1",
+          "when": "resourceScheme == file"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "npm run clean && node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "package": "npm run typecheck && npm run compile && vsce package --allow-missing-repository",
+    "typecheck": "tsc --noEmit",
+    "test": "node esbuild.js --test && node --test dist-test/unit.test.js && python3 -m unittest discover -s test"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/vscode": "^1.90.0",
+    "@vscode/jupyter-extension": "^1.1.1",
+    "@vscode/vsce": "^2.31.1",
+    "esbuild": "^0.23.0",
+    "typescript": "^5.5.4"
+  },
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ]
+}
